@@ -55,3 +55,29 @@ jobs:
         run: curl -fL https://github.com/ribru17/ts_query_ls/releases/latest/download/ts_query_ls-x86_64-unknown-linux-gnu.tar.gz | tar -xz
       - name: Check queries
         run: ./ts_query_ls check -f queries/
+
+  conformance:
+    name: Parse CEL conformance tests
+    runs-on: ubuntu-latest
+    env:
+      CEL_CONFORMANCE_SHA: 52622f3ad3929e7266320f2cf6f88ba87f8d8582
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - name: Checkout cel-conformance
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: cel-expr/cel-conformance
+          ref: ${{ env.CEL_CONFORMANCE_SHA }}
+          path: cel-conformance
+          persist-credentials: false
+      - name: Set up tree-sitter
+        uses: tree-sitter/setup-action/cli@faab9a23fa6195da0f1cf868219cc1e89f238d3d # v2
+      - name: Build parser
+        run: tree-sitter build
+      - name: Extract expressions
+        run: python3 scripts/extract-conformance.py cel-conformance/tests/simple/testdata "$RUNNER_TEMP/exprs"
+      - name: Parse expressions
+        run: |
+          find "$RUNNER_TEMP/exprs" -name '*.cel' > "$RUNNER_TEMP/paths"
+          tree-sitter parse -q --paths "$RUNNER_TEMP/paths"
