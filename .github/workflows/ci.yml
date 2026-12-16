@@ -39,10 +39,6 @@ jobs:
         uses: tree-sitter/setup-action/cli@faab9a23fa6195da0f1cf868219cc1e89f238d3d # v2
       - name: Run tests
         uses: tree-sitter/parser-test-action@05f6ce7c7e54603c45cd87ed926725dc870bcc63 # v3
-        with:
-          test-rust: ${{ runner.os == 'Linux' }}
-          test-go: ${{ runner.os == 'Linux' }}
-          go-version: "1.23"
 
   query:
     name: Validate queries
