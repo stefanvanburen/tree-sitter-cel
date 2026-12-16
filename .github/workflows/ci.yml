@@ -4,7 +4,6 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - master
       - main
     paths-ignore:
       - README.md
@@ -50,6 +49,8 @@ jobs:
         uses: tree-sitter/setup-action/cli@faab9a23fa6195da0f1cf868219cc1e89f238d3d # v2
       - name: Build parser
         run: tree-sitter build
+      - name: Parse examples
+        run: tree-sitter parse -q examples/*.cel
       - name: Set up ts_query_ls
         run: curl -fL https://github.com/ribru17/ts_query_ls/releases/latest/download/ts_query_ls-x86_64-unknown-linux-gnu.tar.gz | tar -xz
       - name: Check queries
